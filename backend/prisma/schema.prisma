@@ -12,15 +12,31 @@ model Restaurant {
   id         String     @id @default(cuid())
   slug       String     @unique
   name       String
-  tagline    String
-  subTagline String
-  /// JSON-encoded opening hours, e.g. [{"days":"Monday – Friday","time":"6:30 AM – 10:00 PM"}]
-  hours      String
-  location   String
+  phone      String     @default("")
+  tagline    String     @default("")
+  subTagline String     @default("")
+  hours      String     @default("[]")
+  location   String     @default("")
+  password   String     @default("$2b$10$YourDefaultHashedPasswordHere") // <--- ADD THIS LINE
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
   categories Category[]
   feedback   Feedback[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+/// A single-use, short-lived token emailed to the owner for a forgotten password.
+/// Only the SHA-256 of the token is stored; the raw value lives in the email link.
+model PasswordResetToken {
+  id           String   @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tokenHash    String   @unique
+  expiresAt    DateTime
+  usedAt       DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([restaurantId])
 }
 
 /// A menu section such as Breakfast, Lunch, Snacks, Juices, Hot Drinks, Drinks.
@@ -37,18 +53,25 @@ model Category {
 
 /// A single dish with its ETB price and photo.
 model MenuItem {
-  id          String   @id @default(cuid())
-  name        String
-  description String
+  id            String   @id @default(cuid())
+  name          String   // English Name
+  nameAm        String?  // Amharic Name
+  description   String   // English Description
+  descriptionAm String?  // Amharic Description
   /// Price in Ethiopian Birr (ETB)
-  price       Float
-  image       String
+  price         Float
+  image         String
+  /// Local uploaded photo path, e.g. /uploads/dish-1699999999-ab12cd.jpg
+  imagePath     String?
   /// Optional badge, e.g. "Chef's Special", "Vegan", "Bestseller"
-  tag         String?
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tag           String?  // English Tag
+  tagAm         String?  // Amharic Tag
+  
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([categoryId])
 }

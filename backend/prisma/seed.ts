@@ -6,12 +6,12 @@ async function main() {
   // Create a sample restaurant
   const restaurant = await prisma.restaurant.create({
     data: {
-      slug: 'ayla-restaurant',
-      name: 'Ayla Restaurant',
+      slug: 'Taem restaurant',
+      name: 'Taem Restaurant',
       tagline: 'Taste Worth Waiting For',
       subTagline: 'Patience Meets Perfection',
       hours: JSON.stringify([{ days: 'Monday – Sunday', time: '6:30 AM – 10:00 PM' }]),
-      location: 'Bole Road, Addis Ababa, Ethiopia',
+      location: 'Kebele-14, Bahir Dar, Ethiopia',
     },
   })
 
@@ -38,7 +38,7 @@ async function main() {
       {
         name: 'Doro Wat Special',
         description: 'Slow-cooked chicken stew in rich berbere sauce, served with hard-boiled egg.',
-        price: 350,
+        price: 3000,
         image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
         tag: "Chef's Choice",
         categoryId: lunchCategory.id,
