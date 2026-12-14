@@ -36,8 +36,8 @@ app.use(express.json())
 /* ────────────────────────────────────────────────────────── */
 /* Dish photo uploads (kept on local disk, served statically) */
 
-/** Folder holding every uploaded dish photo: backend/uploads */
-const UPLOADS_DIR = path.join(__dirname, '..', 'uploads')
+/** Folder holding every uploaded dish photo (UPLOAD_DIR on a host with a disk). */
+const UPLOADS_DIR = process.env.UPLOAD_DIR?.trim() || path.join(__dirname, '..', 'uploads')
 fs.mkdirSync(UPLOADS_DIR, { recursive: true })
 
 /** Never trust the client filename: keep the extension, generate the rest. */

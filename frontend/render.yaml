@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: taem-kitchen-api
+    runtime: node
+    # Persistent disks require a paid instance type on Render.
+    plan: starter
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && node dist/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.43
+      # SQLite + uploaded photos live on the mounted disk so they survive deploys.
+      - key: DATABASE_URL
+        value: file:/var/data/app.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      # Set these in the Render dashboard (sync: false keeps them out of git).
+      - key: APP_ORIGIN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: FEEDBACK_EMAIL_TO
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+    disk:
+      name: taem-data
+      mountPath: /var/data
+      sizeGB: 1
