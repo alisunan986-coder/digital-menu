@@ -42,8 +42,8 @@ interface BundledMenu {
 }
 
 function loadBundledMenu(): BundledMenu {
-  const sourcePath = path.resolve(__dirname, '../../src/data/menuData.ts')
-  const { outputText } = ts.transpileModule(readFileSync(sourcePath, 'utf8'), {
+  const sourcePath = path.resolve(__dirname, '../../frontend/src/data/menuData.ts')
+    const { outputText } = ts.transpileModule(readFileSync(sourcePath, 'utf8'), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2022,

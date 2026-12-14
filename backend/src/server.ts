@@ -4,9 +4,9 @@ import 'dotenv/config'
 import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
 import bcrypt from 'bcryptjs' 
-import fs from 'fs'
 import multer from 'multer'
-import path from 'path'
+import { v2 as cloudinary } from 'cloudinary'
+import type { UploadApiResponse } from 'cloudinary'
 import { registerPasswordRecovery } from './password-recovery'
 
 /* ────────────────────────────────────────────────────────── */
@@ -34,26 +34,19 @@ app.use(
 app.use(express.json())
 
 /* ────────────────────────────────────────────────────────── */
-/* Dish photo uploads (kept on local disk, served statically) */
+/* Dish photo uploads (stored on Cloudinary) */
 
-/** Folder holding every uploaded dish photo (UPLOAD_DIR on a host with a disk). */
-const UPLOADS_DIR = process.env.UPLOAD_DIR?.trim() || path.join(__dirname, '..', 'uploads')
-fs.mkdirSync(UPLOADS_DIR, { recursive: true })
-
-/** Never trust the client filename: keep the extension, generate the rest. */
-const uploadStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase()
-    const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'].includes(ext) ? ext : '.jpg'
-    const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    cb(null, `dish-${unique}${safeExt}`)
-  },
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 })
 
-/** Accept image files only, up to 12 MB (phone photos are usually ~3 MB). */
+const CLOUDINARY_FOLDER = 'digital-menu/dishes'
+
+/** The photo is held in memory just long enough to forward it to Cloudinary. */
 const dishUpload = multer({
-  storage: uploadStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 12 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (/^image\//i.test(file.mimetype)) {
@@ -64,27 +57,39 @@ const dishUpload = multer({
   },
 })
 
-/** Uploaded photos are served at /uploads/<filename>. */
-app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }))
+/** Sends an in-memory image to Cloudinary and resolves with its public URL. */
+function uploadToCloudinary(buffer: Buffer): Promise<UploadApiResponse> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: CLOUDINARY_FOLDER, resource_type: 'image' },
+      (error, result) => {
+        if (error || !result) {
+          reject(error ?? new Error('Cloudinary returned no result.'))
+          return
+        }
+        resolve(result)
+      },
+    )
+    stream.end(buffer)
+  })
+}
 
 /**
- * Removes a stored dish photo from disk, so replacing or deleting a dish does
- * not leave orphan files behind. Anything that is not a /uploads/ path (an
- * external https URL, the fallback image) is left untouched.
+ * Removes a dish photo from Cloudinary, so replacing or deleting a dish does
+ * not leave orphan files behind. Anything that is not a Cloudinary URL (an
+ * external https URL, the fallback image, an old /uploads/ path) is ignored.
  */
 async function removeUploadedPhoto(imagePath?: string | null): Promise<void> {
-  if (typeof imagePath !== 'string' || !imagePath.startsWith('/uploads/')) return
+  if (typeof imagePath !== 'string' || !imagePath.startsWith('https://res.cloudinary.com/')) return
 
-  const fileName = path.basename(imagePath)
-  if (!fileName || fileName === '.' || fileName === '..') return
+  // .../image/upload/v123/digital-menu/dishes/abc.jpg  ->  digital-menu/dishes/abc
+  const match = imagePath.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i)
+  if (!match) return
 
   try {
-    await fs.promises.unlink(path.join(UPLOADS_DIR, fileName))
+    await cloudinary.uploader.destroy(match[1])
   } catch (error) {
-    const code = (error as { code?: string })?.code
-    if (code !== 'ENOENT') {
-      console.warn('[uploads] could not remove', fileName, code ?? error)
-    }
+    console.warn('[uploads] could not remove', match[1], error)
   }
 }
 
@@ -346,25 +351,29 @@ app.get(
   }),
 )
 /**
- * POST /api/menu/items/upload — store a dish photo on disk.
- * multipart/form-data with a single `file` field; answers with the stored path.
+ * POST /api/menu/items/upload — store a dish photo on Cloudinary.
+ * multipart/form-data with a single `file` field; answers with the photo URL.
  */
-app.post('/api/menu/items/upload', dishUpload.single('file'), (req, res) => {
-  const file = req.file
+app.post(
+  '/api/menu/items/upload',
+  dishUpload.single('file'),
+  asyncHandler(async (req, res) => {
+    const file = req.file
 
-  if (!file) {
-    res.status(400).json({ error: 'No image file received (expected field "file").' })
-    return
-  }
+    if (!file) {
+      res.status(400).json({ error: 'No image file received (expected field "file").' })
+      return
+    }
 
-  const imagePath = `/uploads/${file.filename}`
+    const uploaded = await uploadToCloudinary(file.buffer)
 
-  res.json({
-    success: true,
-    imagePath,
-    url: `${req.protocol}://${req.get('host')}${imagePath}`,
-  })
-})
+    res.json({
+      success: true,
+      imagePath: uploaded.secure_url,
+      url: uploaded.secure_url,
+    })
+  }),
+)
 
 /** POST /api/menu/items — create a dish (no id) or update one (id provided). */
 app.post(
