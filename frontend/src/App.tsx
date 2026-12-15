@@ -970,7 +970,7 @@ export default function App() {
             </div>
 
             <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.35em] text-amber-300 sm:text-xs">
-              {t.established} {RESTAURANT.established} · {t.addisAbaba}
+              {t.established} {RESTAURANT.established} · {t.bahirdar}
             </p>
             <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
               {RESTAURANT.name}

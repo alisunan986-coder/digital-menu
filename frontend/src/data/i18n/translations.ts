@@ -10,7 +10,7 @@ export const TRANSLATIONS = {
     
     // Header & Hero
     established: 'Est.',
-    addisAbaba: 'Addis Ababa',
+    bahirdar: 'Bahir Dar',
     searchPlaceholder: 'Search Services...',
     openDaily: 'Open daily from 6:30 AM',
     happyGuests: '1,200+ happy guests',
@@ -69,7 +69,7 @@ export const TRANSLATIONS = {
 
     // Header & Hero
     established: 'የተመሠረተው',
-    addisAbaba: 'አዲስ አበባ',
+    bahirdar: 'ባሕር ዳር',
     searchPlaceholder: 'ምግቦችን ይፈልጉ...',
     openDaily: 'በየቀኑ ከጠዋቱ 12:30 ጀምሮ ክፍት ነው',
     happyGuests: '1,200+ ደስተኛ ደንበኞች',
@@ -119,4 +119,4 @@ export const TRANSLATIONS = {
     description: 'መግለጫ',
     image: 'የምግብ ፎቶ',
   },
-}
+}
