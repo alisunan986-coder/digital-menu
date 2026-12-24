@@ -267,9 +267,9 @@ function DishCard({ item, isFavorite, onToggleFavorite, lang }: DishCardProps) {
   return (
     <article className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-900/10">
       {/* Top Image Container */}
-      <div className="relative w-full overflow-hidden bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200">
+      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-amber-100 via-orange-100 to-amber-200 sm:h-48">
         {hasImageError ? (
-          <div className="flex aspect-video w-full items-center justify-center">
+          <div className="flex h-full w-full items-center justify-center">
             <UtensilsCrossed className="h-10 w-10 text-amber-500/60" strokeWidth={1.5} />
           </div>
         ) : (
@@ -278,7 +278,7 @@ function DishCard({ item, isFavorite, onToggleFavorite, lang }: DishCardProps) {
             alt={lang === 'am' && item.nameAm ? item.nameAm : item.name}
             loading="lazy"
             onError={() => setHasImageError(true)}
-            className="block h-auto w-full transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         )}
 
@@ -331,52 +331,7 @@ function DishCard({ item, isFavorite, onToggleFavorite, lang }: DishCardProps) {
 /* ────────────────────────────────────────────────────────── */
 /* Dish photo picker: local file + zoom / rotate / fit / Done */
 
-/** Loads a photo from a local object URL so it can be drawn on a canvas. */
-function loadPhotoImage(objectUrl: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const element = new Image()
-    element.onload = () => resolve(element)
-    element.onerror = () => reject(new Error('That file could not be read as an image.'))
-    element.src = objectUrl
-  })
-}
-
-/**
- * Draws the photo with its zoom + rotation.
- * The canvas has the photo's own shape, so zoom = 1 shows the whole photo
- * with no crop. Zoom > 1 crops in evenly around the centre.
- */
-function drawAdjustedPhoto(
-  image: HTMLImageElement,
-  adjustment: { zoom: number; rotation: number },
-  maxEdge: number,
-): HTMLCanvasElement | null {
-  const swapSides = Math.abs(Math.round(adjustment.rotation / 90)) % 2 === 1
-  const rotatedWidth = swapSides ? image.naturalHeight : image.naturalWidth
-  const rotatedHeight = swapSides ? image.naturalWidth : image.naturalHeight
-
-  // Keep the photo's own shape; only very large photos are scaled down.
-  const outScale = Math.min(1, maxEdge / Math.max(rotatedWidth, rotatedHeight))
-  const outWidth = Math.max(1, Math.round(rotatedWidth * outScale))
-  const outHeight = Math.max(1, Math.round(rotatedHeight * outScale))
-
-  const canvas = document.createElement('canvas')
-  canvas.width = outWidth
-  canvas.height = outHeight
-  const context = canvas.getContext('2d')
-  if (!context) return null
-
-  const zoom = Math.max(1, adjustment.zoom)
-  const scale = outScale * zoom
-
-  context.translate(outWidth / 2, outHeight / 2)
-  context.rotate((adjustment.rotation * Math.PI) / 180)
-  context.scale(scale, scale)
-  context.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2)
-  return canvas
-}
-
-/** Bakes the picked photo with its zoom + rotation, keeping its full shape. */
+/** Draws the picked photo with its zoom + rotation into a 4:3 JPEG. */
 async function bakeAdjustedPhoto(
   file: File,
   adjustment: { zoom: number; rotation: number },
@@ -384,9 +339,35 @@ async function bakeAdjustedPhoto(
   const objectUrl = URL.createObjectURL(file)
 
   try {
-    const image = await loadPhotoImage(objectUrl)
-    const canvas = drawAdjustedPhoto(image, adjustment, 1600)
-    if (!canvas) return file
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image()
+      element.onload = () => resolve(element)
+      element.onerror = () => reject(new Error('That file could not be read as an image.'))
+      element.src = objectUrl
+    })
+
+    // 16:9 matches the card frames on the menu, so almost nothing gets cropped.
+    const frameWidth = 1600
+    const frameHeight = 900
+    const canvas = document.createElement('canvas')
+    canvas.width = frameWidth
+    canvas.height = frameHeight
+
+    const context = canvas.getContext('2d')
+    if (!context) return file
+
+    context.fillStyle = '#f5f5f4'
+    context.fillRect(0, 0, frameWidth, frameHeight)
+
+    // Fill the frame (crop the overflow) so the saved photo has no pale padding,
+    // then apply the owner's zoom + rotation on top.
+    const fit = Math.max(frameWidth / image.naturalWidth, frameHeight / image.naturalHeight)
+    const scale = fit * adjustment.zoom
+
+    context.translate(frameWidth / 2, frameHeight / 2)
+    context.rotate((adjustment.rotation * Math.PI) / 180)
+    context.scale(scale, scale)
+    context.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2)
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((result) => resolve(result), 'image/jpeg', 0.92)
@@ -419,7 +400,6 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
   const [zoom, setZoom] = useState(1)
   const [rotation, setRotation] = useState(0)
   const [previewUrl, setPreviewUrl] = useState('')
-  const [adjustedPreviewUrl, setAdjustedPreviewUrl] = useState('')
 
   const previewSource = draft ?? file
 
@@ -432,34 +412,6 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
     setPreviewUrl(url)
     return () => URL.revokeObjectURL(url)
   }, [previewSource])
-
-  /* Show the photo exactly as it will be saved: own shape, whole photo at zoom 1. */
-  useEffect(() => {
-    if (!isAdjusting || !draft) {
-      setAdjustedPreviewUrl('')
-      return
-    }
-    let cancelled = false
-    let blobUrl = ''
-    const sourceUrl = URL.createObjectURL(draft)
-    loadPhotoImage(sourceUrl)
-      .then((image) => {
-        URL.revokeObjectURL(sourceUrl)
-        if (cancelled) return
-        const canvas = drawAdjustedPhoto(image, { zoom, rotation }, 720)
-        if (!canvas) return
-        canvas.toBlob((blob) => {
-          if (cancelled || !blob) return
-          blobUrl = URL.createObjectURL(blob)
-          setAdjustedPreviewUrl(blobUrl)
-        }, 'image/jpeg', 0.9)
-      })
-      .catch(() => URL.revokeObjectURL(sourceUrl))
-    return () => {
-      cancelled = true
-      if (blobUrl) URL.revokeObjectURL(blobUrl)
-    }
-  }, [draft, isAdjusting, zoom, rotation])
 
   const startAdjusting = (picked: File | null) => {
     if (!picked) return
@@ -509,7 +461,7 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
       <div className="flex items-center gap-3">
         <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-stone-100 ring-1 ring-stone-200">
           {shownImage ? (
-            <img src={shownImage} alt="" className="h-full w-full object-contain" />
+            <img src={shownImage} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="grid h-full w-full place-items-center text-stone-400">
               <ImagePlus className="h-6 w-6" />
@@ -533,7 +485,7 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
             />
           </label>
           <p className="mt-1 text-[11px] text-stone-500">
-            Pick a photo from this device — the whole photo is kept. Zoom in to crop it.
+            Pick a photo from this device — zoom and rotate it before saving.
           </p>
         </div>
       </div>
@@ -565,11 +517,12 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
               </div>
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl bg-stone-100 ring-1 ring-stone-200">
               <img
-                src={adjustedPreviewUrl || previewUrl}
+                src={previewUrl}
                 alt="Selected dish photo"
-                className="block max-h-[55vh] w-auto max-w-full rounded-2xl bg-stone-100 object-contain ring-1 ring-stone-200"
+                className="h-full w-full object-cover transition-transform duration-150"
+                style={{ transform: `rotate(${rotation}deg) scale(${zoom})` }}
               />
             </div>
 
@@ -583,9 +536,8 @@ function DishImagePicker({ label, cancelLabel, doneLabel, currentImage, file, on
               </button>
               <button
                 type="button"
-                onClick={() => setZoom((prev) => Math.max(1, Number((prev - 0.15).toFixed(2))))}
-                disabled={zoom <= 1}
-                className="flex flex-col items-center gap-1 rounded-xl bg-stone-100 py-2 text-[11px] font-bold text-stone-700 hover:bg-stone-200 disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => setZoom((prev) => Math.max(0.4, Number((prev - 0.15).toFixed(2))))}
+                className="flex flex-col items-center gap-1 rounded-xl bg-stone-100 py-2 text-[11px] font-bold text-stone-700 hover:bg-stone-200"
               >
                 <ZoomOut className="h-4 w-4" /> Zoom out
               </button>
