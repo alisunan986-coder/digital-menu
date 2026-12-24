@@ -1460,6 +1460,19 @@ export default function App() {
                           />
                         </div>
 
+                        <div>
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-600">
+                            {t.dishNameAm}
+                          </label>
+                          <input
+                            type="text"
+                            value={editingItem?.nameAm || ''}
+                            onChange={(e) => setEditingItem({ ...editingItem, nameAm: e.target.value })}
+                            placeholder="e.g. ዶሮ ወጥ"
+                            className="w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                          />
+                        </div>
+
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-600">
@@ -1502,6 +1515,19 @@ export default function App() {
                             value={editingItem?.description || ''}
                             onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                             placeholder="Briefly describe ingredients or preparation..."
+                            className="w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-600">
+                            {t.descriptionAm}
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={editingItem?.descriptionAm || ''}
+                            onChange={(e) => setEditingItem({ ...editingItem, descriptionAm: e.target.value })}
+                            placeholder="የምግቡን ግብዓቶች ወይም አዘገጃጀት በአጭሩ ይግለጹ..."
                             className="w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
                           />
                         </div>

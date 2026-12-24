@@ -55,9 +55,11 @@ export const TRANSLATIONS = {
     delete: 'Delete',
     edit: 'Edit',
     dishName: 'Dish Name',
+    dishNameAm: 'Dish Name (Amharic)',
     price: 'Price (ETB)',
     category: 'Category',
     description: 'Description',
+    descriptionAm: 'Description (Amharic)',
     image: 'Dish Photo',
   },
   am: {
@@ -114,9 +116,11 @@ export const TRANSLATIONS = {
     delete: 'አጥፋ',
     edit: 'አስተካክል',
     dishName: 'የምግብ ስም',
+    dishNameAm: 'የምግብ ስም (አማርኛ)',
     price: 'ዋጋ (ብር)',
     category: 'ምድብ',
     description: 'መግለጫ',
+    descriptionAm: 'መግለጫ (አማርኛ)',
     image: 'የምግብ ፎቶ',
   },
 }
