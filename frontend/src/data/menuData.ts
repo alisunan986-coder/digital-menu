@@ -47,7 +47,7 @@ export const RESTAURANT = {
   currency: 'ETB',
   established: 2019,
   address: 'Kebele 14 ke noc wede Akotet bemiwesdew menged 100m geba belo, Bahir Dar, Ethiopia',
-  phone: '+251 909090909',
+  phone: '+251930504423',
   hours: [
     { days: 'Monday – Friday', time: '2:00 AM – 3:00 PM' },
     { days: 'Saturday', time: '2:30 AM – 3:00 PM' },
