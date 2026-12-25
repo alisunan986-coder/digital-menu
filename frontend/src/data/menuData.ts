@@ -318,19 +318,7 @@ export const MENU_ITEMS: MenuItem[] = [
     tag: 'Vegan',
     tagAm: 'የጾም',
   },
-  {
-    id: 'doro wet ',
-    name: 'Doro Wot',
-    nameAm: 'ዶሮ ወጥ',
-    description: 'Minced beef warmed in spiced mitmita butter — served leb leb or fully cooked.',
-    descriptionAm: 'የዶሮ ወጥ ከእንቁላል እና አዋሳኝ ነገሮች ጋር።',
-    price: 850,
-    category: 'Lunch',
-    image:
-      'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80',
-    tag: "Chef's Special",
-    tagAm: 'የሼፉ ልዩ ምርጫ',
-  },
+
   {
     id: 'taem nigus',
     name: 'Tsam Nigus',
@@ -387,20 +375,7 @@ export const MENU_ITEMS: MenuItem[] = [
     tagAm: 'የጾም አይደለም',
   },
 
-  {
-    id: 'normal kobo ',
-    name: 'Normal Kobo',
-    nameAm: 'መደበኛ ኮቦ',
-    description:
-      'A fasting platter of four vegetarian stews, salads and injera — entirely plant-based.',
-      descriptionAm: 'መደበኛ ኮቦ ሳህል።',
-    price: 2000,
-    category: 'Lunch',
-    image:
-      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
-    tag: 'Vegan',
-    tagAm: 'የጾም',
-  },
+  
 
   {
     id: 'ye sega masero',
