@@ -7,6 +7,7 @@ export type Category =
   | 'All'
   | 'Breakfast'
   | 'Lunch'
+  | 'Pizza & Burger'
   | 'Snacks'
   | 'Juices'
   | 'Hot Drinks'
@@ -16,6 +17,7 @@ export const CATEGORIES: Category[] = [
   'All',
   'Breakfast',
   'Lunch',
+  'Pizza & Burger',
   'Snacks',
   'Juices',
   'Hot Drinks',
