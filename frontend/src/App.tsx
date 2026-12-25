@@ -123,7 +123,6 @@ const CATEGORY_TRANSLATIONS: Record<string, { en: string; am: string }> = {
   Breakfast: { en: 'Breakfast', am: 'ቁርስ' },
   Lunch: { en: 'Lunch', am: 'ምሳ' },
   'Pizza & Burger': { en: 'Pizza & Burger', am: 'ፒዛ እና በርገር' },
-  Snacks: { en: 'Snacks', am: 'መክሰስ' },
   Dinner: { en: 'Dinner', am: 'እራት' },
   Juices: { en: 'Juices', am: 'ጭማቂዎች' },
   HotDrinks: { en: 'Hot Drinks', am: 'ሞቅ ያሉ መጠጦች' },

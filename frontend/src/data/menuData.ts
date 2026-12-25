@@ -8,7 +8,6 @@ export type Category =
   | 'Breakfast'
   | 'Lunch'
   | 'Pizza & Burger'
-  | 'Snacks'
   | 'Juices'
   | 'Hot Drinks'
   | 'Drinks'
@@ -18,7 +17,6 @@ export const CATEGORIES: Category[] = [
   'Breakfast',
   'Lunch',
   'Pizza & Burger',
-  'Snacks',
   'Juices',
   'Hot Drinks',
   'Drinks',
@@ -475,59 +473,6 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
     tag: 'Vegan',
     tagAm: 'የጾም',
-  },
-
-  /* ── Snacks ────────────────────────────────────────────── */
-  {
-    id: 'lamb-sambusa',
-    name: 'Lamb Sambusa (3 pcs)',
-    nameAm: 'የስጋ ሳምቡሳ (3 ፍሬ)',
-    description: 'Crisp pastry parcels filled with spiced minced lamb, served with awaze dip.',
-    descriptionAm: 'በተፈጨ ስጋ እና ቅመማ ቅመም የተሞላ ሳምቡሳ ከዕዋዜ ጋር።',
-    price: 190,
-    category: 'Snacks',
-    image:
-      'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
-    tag: 'Spicy',
-    tagAm: 'ቀመም ያለበት',
-  },
-
-  {
-    id: 'kifli',
-    name: 'Kifli',
-    nameAm: 'ኪፍሊ',
-    description: 'Flaky crescent rolls filled with mild cheese and nigella seed.',
-    descriptionAm: 'ለስላሳ ኬክ በቺዝ እና ጥቁር አዝሙድ የተሰራ።',
-    price: 130,
-    category: 'Snacks',
-    image:
-      'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80',
-    tag: 'Vegetarian',
-    tagAm: 'የጾም',
-  },
-  {
-    id: 'chicken-wings',
-    name: 'Honey-Awaze Wings',
-    nameAm: 'የማር እና አዋዜ ክንፍ',
-    description: 'Oven-roasted wings glazed in honey and awaze, with a cooling garlic dip.',
-    descriptionAm: 'የዶሮ ክንፍ በማር እና አዋዜ የተቀባ።',
-    price: 360,
-    category: 'Snacks',
-    image:
-      'https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=800&q=80',
-    tag: 'Bestseller',
-    tagAm: 'ተወዳጅ',
-  },
-  {
-    id: 'french-fries',
-    name: 'French Fries & Awaze',
-    nameAm: 'የድንች ጥብስ እና አዋዜ',
-    description: 'Golden skin-on fries with sea salt and our house-made awaze chilli sauce.',
-    descriptionAm: 'ወርቃማ የድንች ጥብስ ከቤት ውስጥ አዋዜ ጋር።',
-    price: 160,
-    category: 'Snacks',
-    image:
-      'https://images.unsplash.com/photo-1579208030886-b937da0925dc?auto=format&fit=crop&w=800&q=80',
   },
 
   /* ── Juices ────────────────────────────────────────────── */

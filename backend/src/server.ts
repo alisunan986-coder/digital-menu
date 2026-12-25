@@ -413,7 +413,7 @@ app.post(
           data: {
             slug: 'taem-kitchen',
             name: 'Taem Kitchen',
-            phone: '+251 909 090 909',
+            phone: '+251930504423',
             tagline: 'Authentic Ethiopian Flavors',
             subTagline: 'Fresh & Local Ingredients Daily',
             hours: JSON.stringify([{ days: 'Monday – Sunday', time: '7:00 AM – 10:00 PM' }]),
