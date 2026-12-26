@@ -595,9 +595,9 @@ export default function App() {
   /* ── Language State & Translations Setup ── */
   const [lang, setLang] = useState<Language>(() => {
     try {
-      return (localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language) || 'en'
+      return (localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language) || 'am'
     } catch {
-      return 'en'
+      return 'am'
     }
   })
 
