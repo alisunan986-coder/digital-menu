@@ -974,7 +974,7 @@ export default function App() {
               {t.established} {RESTAURANT.established} · {t.bahirdar}
             </p>
             <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-              {RESTAURANT.name}
+              {lang === 'am' ? 'ጣዕም Kitchen' : RESTAURANT.name}
             </h1>
             <p className="mt-3 font-display text-xl italic text-amber-200 sm:text-2xl">
               “{RESTAURANT.tagline}”
@@ -1029,7 +1029,7 @@ export default function App() {
               </div>
               <div>
                 <p className="text-base font-extrabold tracking-tight text-stone-900">
-                  {RESTAURANT.name}
+                  {lang === 'am' ? 'ጣዕም Kitchen' : RESTAURANT.name}
                 </p>
                 <p className="text-xs font-medium text-stone-500">{RESTAURANT.tagline}</p>
               </div>
@@ -1624,7 +1624,7 @@ export default function App() {
                 <UtensilsCrossed className="h-5 w-5 text-white" />
               </div>
               <div>
-                <p className="text-base font-extrabold text-white">{RESTAURANT.name}</p>
+                <p className="text-base font-extrabold text-white">{lang === 'am' ? 'ጣዕም Kitchen' : RESTAURANT.name}</p>
                 <p className="font-display text-sm italic text-amber-300">
                   {RESTAURANT.tagline}
                 </p>
