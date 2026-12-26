@@ -37,7 +37,7 @@ import type { Language } from './data/i18n/translations'
 type View = 'home' | 'favorites' | 'feedback' | 'owner'
 
 const FAVORITES_STORAGE_KEY = 'taem-kitchen-favorites'
-const LANGUAGE_STORAGE_KEY = 'taem-kitchen-language'
+const LANGUAGE_STORAGE_KEY = 'taem-kitchen-language-v2'
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80'
@@ -595,7 +595,8 @@ export default function App() {
   /* ── Language State & Translations Setup ── */
   const [lang, setLang] = useState<Language>(() => {
     try {
-      return (localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language) || 'am'
+      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+      return stored === 'en' || stored === 'am' ? stored : 'am'
     } catch {
       return 'am'
     }
